@@ -10,6 +10,10 @@ import traceback
 
 from tms_dashboard.config import DEFAULT_HOST, DEFAULT_PORT, NICEGUI_PORT, STATIC_DIR
 from tms_dashboard.config import MEP_WINDOW_START_MS, MEP_WINDOW_END_MS
+from tms_dashboard.config import (
+    EMG_BACKEND, BRAINPRODUCTS_HOST, BRAINPRODUCTS_PORT,
+    BRAINPRODUCTS_CHANNEL, BRAINPRODUCTS_TMS_MARKERS,
+)
 from tms_dashboard.constants import TriggerType
 
 from tms_dashboard.core.dashboard_state import DashboardState
@@ -17,6 +21,7 @@ from tms_dashboard.core.robot_config_state import RobotConfigState
 from tms_dashboard.core.modules.socket_client import SocketClient
 from tms_dashboard.core.modules.emg_connection import EMGConnection
 from tms_dashboard.core.modules.neuroone import neuroOne
+from tms_dashboard.core.modules.brainproducts import BrainProductsConnection
 from tms_dashboard.core.message_handler import MessageHandler
 from tms_dashboard.core.message_emit import Message2Server
 from tms_dashboard.nicegui_app.update_dashboard import UpdateDashboard
@@ -34,10 +39,20 @@ robot_config = RobotConfigState()
 socket_client = SocketClient(f"http://{DEFAULT_HOST}:{DEFAULT_PORT}")
 message_emit = Message2Server(socket_client, dashboard)
 message_handler = MessageHandler(socket_client, dashboard, robot_config, message_emit)
-emg_connection: EMGConnection = neuroOne(
-    num_trial=20, t_min=MEP_WINDOW_START_MS, t_max=MEP_WINDOW_END_MS,
-    ch=33, trigger_type_interest=TriggerType.STIMULUS,
-)
+emg_connection: EMGConnection
+if EMG_BACKEND == 'neuroone':
+    emg_connection = neuroOne(
+        num_trial=20, t_min=MEP_WINDOW_START_MS, t_max=MEP_WINDOW_END_MS,
+        ch=33, trigger_type_interest=TriggerType.STIMULUS,
+    )
+elif EMG_BACKEND == 'brainproducts':
+    emg_connection = BrainProductsConnection(
+        host=BRAINPRODUCTS_HOST, port=BRAINPRODUCTS_PORT,
+        num_trial=20, t_min=MEP_WINDOW_START_MS, t_max=MEP_WINDOW_END_MS,
+        channel=BRAINPRODUCTS_CHANNEL, tms_markers=BRAINPRODUCTS_TMS_MARKERS,
+    )
+else:
+    raise ValueError(f'Unknown EMG backend: {EMG_BACKEND!r}')
 update_dashboard = UpdateDashboard(dashboard, emg_connection, client_manager)
 
 # Flag to ensure background thread starts only once
@@ -85,6 +100,7 @@ def start_background_services():
     # Start socket client
     socket_client.connect()
     emg_connection.start()
+    app.on_shutdown(emg_connection.stop)
     
     # Start message processing thread (non-UI work only)
     threading.Thread(target=process_messages_loop, daemon=True, name="MessageProcessor").start()
