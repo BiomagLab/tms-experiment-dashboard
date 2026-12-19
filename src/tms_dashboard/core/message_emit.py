@@ -1,4 +1,4 @@
-import time
+import logging
 
 from tms_dashboard.constants import BrainTargetModel
 
@@ -54,14 +54,15 @@ class Message2Server():
         self.__send_message2robot(topic="Neuronavigation to Robot: Check connection robot")
 
     def send_mep_value(self, meps: list):
-        if self.dashboard.at_target:
+        if meps and self.dashboard.target_set and self.dashboard.at_target:
             targets = []
             for mep in meps:
                 target = BrainTargetModel()
                 target.mep = mep
                 targets.append(target.to_dict())
             
-            self.__send_message2navigation(topic="Set brain targets", data={'brain_targets': targets})
+            if not self.__send_message2navigation(topic="Set brain targets", data={'brain_targets': targets}):
+                logging.getLogger(__name__).warning("Failed to send %d MEP values", len(targets))
 
     def request_robot_config(self):
         self.check_robot_connection()

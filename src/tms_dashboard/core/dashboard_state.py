@@ -8,7 +8,7 @@ from threading import Lock
 import time
 import numpy as np
 
-from tms_dashboard.utils.signal_processing import set_apply_baseline_all, new_indexes_fast_tol, p2p_from_time
+from tms_dashboard.utils.signal_processing import set_apply_baseline_all, p2p_from_time
 from tms_dashboard.core.plot_snapshots import MepPlotSnapshot, TimeSeriesSnapshot
 from tms_dashboard.config import MEP_BASELINE_START_MS, MEP_BASELINE_END_MS
 
@@ -92,13 +92,7 @@ class DashboardState:
 
         # Motor evoked potentials plots and history
         # UI-specific plots are now in DashboardUI (per client)
-        self.mep_history = []
-        self.mep_history_baseline = []
-        self.mep_p2p_history_baseline = []
-        self.mep_sampling_rate = None
-        self.status_new_mep = False
-        self.status_new_mep_2 = False
-        self.new_meps_index = []
+        self._pending_mep_marker = False
         self._mep_plot_revision = getattr(self, '_mep_plot_revision', 0) + 1
         self.mep_plot_snapshot = MepPlotSnapshot(self._mep_plot_revision)
         
@@ -159,9 +153,9 @@ class DashboardState:
             self.rotation_history_rz.append(float(self.displacement[5]))
             self.rotation_time_history.append(elapsed_time)
 
-            if self.status_new_mep_2:
+            if self._pending_mep_marker:
                 self.trigged_times.append(elapsed_time)
-                self.status_new_mep_2 = False
+                self._pending_mep_marker = False
 
             self._plot_revision += 1
             self._time_series_snapshot = None
@@ -188,13 +182,6 @@ class DashboardState:
 
     def update_mep_history(self, new_mep_history, t_min, t_max, sampling_rate):
         """Correct MEPs using the pre-pulse baseline; t_min/t_max are in seconds."""
-        if len(new_mep_history) == 0:
-            return
-        if np.array_equal(new_mep_history, self.mep_history):
-            return
-        
-        new_meps_index = new_indexes_fast_tol(self.mep_history, new_mep_history)
-
         signal_start_ms = t_min * 1000
         signal_end_ms = t_max * 1000
         mep_history_baseline = set_apply_baseline_all(
@@ -209,14 +196,7 @@ class DashboardState:
             p2p_from_time(mep, sampling_rate, signal_start_ms)
             for mep in mep_history_baseline
         ]
-        # Publish a complete result atomically; display revisions are tracked
-        # separately from the existing communication flags.
         with self._plot_lock:
-            self.new_meps_index = new_meps_index
-            self.mep_history = new_mep_history
-            self.mep_history_baseline = mep_history_baseline
-            self.mep_p2p_history_baseline = mep_p2p_history_baseline
-            self.mep_sampling_rate = sampling_rate
             self._mep_plot_revision += 1
             self.mep_plot_snapshot = MepPlotSnapshot(
                 revision=self._mep_plot_revision,
@@ -225,26 +205,11 @@ class DashboardState:
                 t_min=t_min,
                 t_max=t_max,
             )
-            self.status_new_mep = self.status_new_mep_2 = True
+            self._pending_mep_marker = True
+        return mep_p2p_history_baseline
 
-    def acknowledge_mep_display(self, snapshot: MepPlotSnapshot):
-        """Keep the existing display acknowledgement, without consuming a newer MEP."""
-        with self._plot_lock:
-            if self.mep_plot_snapshot is snapshot:
-                self.status_new_mep = False
-    
-    def get_all_state_mep(self):
-        if self.mep_history == [] and self.mep_history_baseline == [] and self.mep_sampling_rate == None and self.status_new_mep == False and self.new_meps_index == []:
-            return False
-        else:
-            return True
-        
     def reset_all_state_mep(self):
         with self._plot_lock:
-            self.mep_history = []
-            self.mep_history_baseline = []
-            self.mep_sampling_rate = None
-            self.status_new_mep = False
-            self.new_meps_index = []
+            self._pending_mep_marker = False
             self._mep_plot_revision += 1
             self.mep_plot_snapshot = MepPlotSnapshot(self._mep_plot_revision)

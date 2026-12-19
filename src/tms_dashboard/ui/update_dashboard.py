@@ -164,10 +164,6 @@ class UpdateDashboard:
         )
         ui_state.mep_plot.update()
         ui_state.last_mep_revision = snapshot.revision
-        if snapshot.windows:
-            # Preserve the existing flag acknowledgement used by the send loop.
-            # Other clients use their own display revision instead of this flag.
-            self.dashboard.acknowledge_mep_display(snapshot)
 
     @staticmethod
     def _build_mep_traces(snapshot, num_windows):
