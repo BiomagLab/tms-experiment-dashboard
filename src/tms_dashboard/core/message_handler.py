@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Message handler for processing navigation status updates"""
-import threading
 import numpy as np
 from typing import Optional
 import time
+import logging
 
 from tms_dashboard.core.dashboard_state import DashboardState
 from tms_dashboard.core.modules.socket_client import SocketClient
@@ -35,9 +35,6 @@ class MessageHandler:
         self._timeout_seconds = 120.0
         self._timed_out = False
 
-        self._debounce_seconds = 10
-        self._surface_debounce_timer = None
-    
     def process_messages(self) -> Optional[dict]:
         """Process all messages in buffer and update dashboard state.
         
@@ -93,7 +90,8 @@ class MessageHandler:
                     self.dashboard.project_set = True
                 
                 case 'Close Project':
-                    self.dashboard.project_set = False
+                    self.dashboard.reset_state()
+                    self.dashboard.navigation_status_received = True
 
                 case 'From Neuronavigation: Send coil pose':
                     self._handle_coil_poses(data)
@@ -204,31 +202,17 @@ class MessageHandler:
 
                 case "Neuronavigation to Dashboard: Send surface":
                     self._handle_surface_stl(data)
-                    self.dashboard.wait_for_stl = False
 
-                case "Fold surface task":
-                    self._debounce_surface_request()
-                
                 case "Set surface colour" | "Set surface transparency":
                     self._handle_material_surface(data)
                 
                 case "Remove surfaces":
-                    surface_indexes = data.get("surface_indexes", None)
-                    if surface_indexes:
-                        for index in surface_indexes:
-                            self.dashboard.stl_urls.pop(index, None)
+                    indexes = data.get("surface_indexes")
+                    if isinstance(indexes, (list, tuple)):
+                        for index in indexes:
+                            if isinstance(index, int) and self.dashboard.stl_urls.pop(index, None) is not None:
+                                self.dashboard.stl_version += 1
 
-    def _debounce_surface_request(self):
-        """Debounce surface requests to avoid overloading the socket."""
-        if self._surface_debounce_timer is not None:
-            self._surface_debounce_timer.cancel()
-        self._surface_debounce_timer = threading.Timer(
-            self._debounce_seconds,
-            self.message_emit.request_invesalius_mesh
-        )
-        self._surface_debounce_timer.start()
-
-                    
     def _handle_image_fiducial(self, data):
         """Handle image fiducial setting/unsetting."""
         if data == "":
@@ -292,56 +276,46 @@ class MessageHandler:
             np.radians(target[4]), -np.radians(target[3]), np.radians(target[5])+1.5708
         )
 
+    @staticmethod
+    def _color(color):
+        if len(color) != 3 or not all(0 <= value <= 1 for value in color):
+            raise ValueError("Invalid surface color")
+        return "#{:02x}{:02x}{:02x}".format(*(int(x * 255) for x in color))
+
+    @staticmethod
+    def _opacity(transparency):
+        if not 0 <= transparency <= 1:
+            raise ValueError("Invalid transparency")
+        return 1 - transparency
+
     def _handle_surface_stl(self, data):
-        """Handle incoming STL surface (base64) from InVesalius."""
         try:
-            name = data.get('model_name')
-            stl_b64 = data.get('stl_b64')
-            rgb_normalized = data.get('color')
-            surface_index = data.get('surface_index')
-            transparency = 1 - data.get("transparency")
-
-            if not (name and stl_b64):
-                print("Error: Missing model name or STL data.")
-                return
-
-            print(f"Processing surface for model: {name}")
-
-            rgb_255 = [int(x * 255) for x in rgb_normalized]
-            hex_color = "#{:02x}{:02x}{:02x}".format(*rgb_255)
-
-            # Generate data URL
-            # NOTE: If using data URLs directly for binary STL, you'd handle differently.
-            data_url = f'data:model/stl;base64,{stl_b64}'
-
-            # Update dashboard
-            self.dashboard.stl_urls[surface_index] = {
-                "name": name,
-                "url": data_url,
-                "color": hex_color,
-                "transparency": transparency
+            index = data["surface_index"]
+            if not isinstance(index, int) or not data["model_name"] or not data["stl_b64"]:
+                raise ValueError("Incomplete surface")
+            self.dashboard.stl_urls[index] = {
+                "name": data["model_name"],
+                "url": f'data:model/stl;base64,{data["stl_b64"]}',
+                "color": self._color(data["color"]),
+                "opacity": self._opacity(data["transparency"]),
             }
             self.dashboard.stl_version += 1
-            print(f"Updated dashboard for model: {name}")
-
-        except Exception as e:
-            print(f"Unhandled exception in processing surface: {e}")
+        except (KeyError, TypeError, ValueError):
+            logging.getLogger(__name__).warning("Ignoring invalid surface")
 
     def _handle_material_surface(self, data):
-        if "surface_index" in data:
-            surface_index = data["surface_index"]
-            if surface_index in self.dashboard.stl_urls:
-                if "transparency" in data:
-                    prop_material, key = 1 - data["transparency"], "transparency"
-                elif "colour" in data:
-                    color, key = data["colour"], "color"
-                    rgb_255 = [int(x * 255) for x in color]
-                    prop_material = "#{:02x}{:02x}{:02x}".format(*rgb_255)
-                else:
-                    return
-                self.dashboard.stl_urls[surface_index][key] = prop_material
+        try:
+            index = data["surface_index"]
+            surface = self.dashboard.stl_urls.get(index)
+            if surface is None:
+                return
+            changes = {}
+            if "colour" in data:
+                changes["color"] = self._color(data["colour"])
+            if "transparency" in data:
+                changes["opacity"] = self._opacity(data["transparency"])
+            if changes:
+                self.dashboard.stl_urls[index] = {**surface, **changes}
                 self.dashboard.stl_version += 1
-
-            else:
-                self.message_emit.request_invesalius_mesh()
-
+        except (KeyError, TypeError, ValueError):
+            logging.getLogger(__name__).warning("Ignoring invalid surface material")
