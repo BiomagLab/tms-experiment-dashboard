@@ -16,10 +16,9 @@ from tms_dashboard.core.modules.emg_connection import EMGConnection
 logger = logging.getLogger(__name__)
 
 class UpdateDashboard:
-    def __init__(self, dashboard, emg_connection: EMGConnection, client_manager):
+    def __init__(self, dashboard, emg_connection: EMGConnection):
         self.dashboard = dashboard
         self.emg_connection = emg_connection
-        self.client_manager = client_manager
         self._time_series_snapshot = None
         self._time_series_data = {}
         self._mep_cache_key = None
@@ -47,15 +46,6 @@ class UpdateDashboard:
                 ui_state.update_errors[section] = signature
             else:
                 ui_state.update_errors.pop(section, None)
-
-    def update(self):
-        """Update all clients (legacy — kept for compatibility)."""
-        ui_states = self.client_manager.get_all_clients()
-        for ui_state in ui_states:
-            try:
-                self.update_single(ui_state)
-            except Exception as e:
-                print(f"Error updating client: {e}")
 
     def update_dashboard_colors(self, ui_state):
         """Update all dashboard label colors based on state.
