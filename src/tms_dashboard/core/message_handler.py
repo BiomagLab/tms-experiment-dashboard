@@ -171,7 +171,12 @@ class MessageHandler:
                     self.dashboard.tracker_fiducials = False
                 
                 case "Robot to Neuronavigation: Robot connection status":
-                    self.dashboard.robot_set = True if data['data'] == 'Connected' else False
+                    self.dashboard.robot_set = data['data'] == 'Connected'
+                    if not self.dashboard.robot_set:
+                        self.dashboard.robot_requests.clear()
+                        self.dashboard.active_robot_pressed = False
+                        self.dashboard.move_upward_robot_pressed = False
+                        self.dashboard.robot_moving = False
                 
                 case 'Open navigation menu':
                     self.dashboard.matrix_set = True
@@ -193,8 +198,21 @@ class MessageHandler:
                     self.dashboard.module_displacement = 0.0
                     self.dashboard.target_location = (0, 0, 0, 0, 0, 0)
 
-                case "Robot to Neuronavigation: Set objective":
-                    self.dashboard.robot_moving = False if data["objective"] == 0 else True
+                case "Robot tracking status":
+                    status = data.get("status")
+                    if isinstance(status, bool):
+                        self.dashboard.robot_requests.pop("tracking", None)
+                        self.dashboard.active_robot_pressed = status
+
+                case "Robot to Neuronavigation: Set objective" | "Neuronavigation to Robot: Set objective":
+                    objective = data.get("objective")
+                    if type(objective) is not int or objective not in (0, 1, 2):
+                        return
+                    self.dashboard.robot_requests.pop("tracking", None)
+                    self.dashboard.robot_requests.pop("away", None)
+                    self.dashboard.active_robot_pressed = objective == 1
+                    self.dashboard.move_upward_robot_pressed = objective == 2
+                    self.dashboard.robot_moving = objective != 0
 
                     if not self.dashboard.robot_set and self.dashboard.robot_moving:
                         self.message_emit.check_robot_connection()
@@ -223,16 +241,17 @@ class MessageHandler:
                     pass
 
                 case "Neuronavigation to Robot: Set free drive":
-                    pressed = data["set"]
-                    self.dashboard.free_drive_robot_pressed = pressed
-                
-                case 'Press move away button':
-                    pressed = data['pressed']
-                    self.dashboard.move_upward_robot_pressed = pressed
+                    if isinstance(data.get("set"), bool):
+                        self.dashboard.robot_requests["free_drive"] = data["set"]
 
-                case "Press robot button":
-                    pressed = data['pressed']
-                    self.dashboard.active_robot_pressed = pressed
+                case 'Press move away button' | 'Press robot button':
+                    if data.get('pressed') is False:
+                        if topic == 'Press robot button':
+                            self.dashboard.robot_requests.pop("tracking", None)
+                            self.dashboard.active_robot_pressed = False
+                        else:
+                            self.dashboard.robot_requests.pop("away", None)
+                            self.dashboard.move_upward_robot_pressed = False
 
                 case "Robot to Neuronavigation: Initial config":
                     self.robot_state.sync_from_embedded(data['config'])

@@ -32,7 +32,7 @@ class DashboardState:
         # Navigation button status
         self.navigation_button_pressed = False
         self.navigation_status_received = False
-        self.free_drive_robot_pressed = False
+        self.robot_requests = {}  # Last requests are not confirmation of robot state.
         self.move_upward_robot_pressed = False
         self.active_robot_pressed = False
 

@@ -49,4 +49,3 @@ class DashboardUI:
         self.navigation_button = None
         self.upward_robot_button = None
         self.active_robot_button = None
-        self.free_drive_button = None
