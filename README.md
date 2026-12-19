@@ -79,6 +79,10 @@ python main.py
 
 Open [the dashboard](http://localhost:8084) in your browser. Each tab has its own UI and shares the same acquisition and experiment state.
 
+## Testing
+
+Run `uv run python -m unittest discover -s tests` to simulate two NiceGUI clients without hardware. For an equipment test, follow the [multi-client checklist](docs/multi_client_validation.md).
+
 ##  License
 
 This project is licensed. Check the file. [LICENÇA](LICENSE.md) for further details.

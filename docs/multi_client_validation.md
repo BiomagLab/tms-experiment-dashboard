@@ -45,8 +45,10 @@ Falhas de atualização são registradas com o cliente, a etapa e o traceback.
 Uma falha persistente com a mesma mensagem é registrada uma vez até recuperar,
 para evitar repetir o mesmo erro a cada 100 ms.
 
-## Verificação local desta alteração
+## Verificação sem equipamentos
 
-Sem adicionar testes unitários, foram utilizadas medições Python com 1 a 4
-clientes e navegação em quatro páginas Chrome com aquisição e respostas
-simuladas. Esse cenário não substitui a validação com equipamentos reais.
+Execute `uv run python -m unittest discover -s tests` para simular dois clientes
+NiceGUI com o relay e o EMG substituídos por objetos de teste. O teste verifica
+a inicialização única dos serviços, a atualização dos indicadores nas duas
+telas, o isolamento do formulário e a continuidade das atualizações após
+fechar a primeira sessão. Use o roteiro acima para validar o equipamento real.
