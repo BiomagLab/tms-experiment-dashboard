@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Header component for NiceGUI app - Alternative Modal Approach"""
+"""Dashboard header and experiment controls."""
 
 from nicegui import ui
 

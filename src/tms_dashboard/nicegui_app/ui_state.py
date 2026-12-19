@@ -3,7 +3,7 @@
 """Per-client UI state management."""
 
 class DashboardUI:
-    """UI elements and update revisions for one NiceGUI client."""
+    """UI elements and update revisions for one dashboard client."""
 
     def __init__(self, client_id: str | None = None):
         self.client_id = client_id

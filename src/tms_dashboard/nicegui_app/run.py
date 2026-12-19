@@ -1,4 +1,4 @@
-"""NiceGUI dashboard with one acquisition shared by all clients."""
+"""Dashboard with one acquisition shared by all clients."""
 
 import logging
 import threading
@@ -6,8 +6,8 @@ import threading
 from nicegui import app, ui
 
 from tms_dashboard.config import (
-    DATA_DIR, DEFAULT_HOST, DEFAULT_PORT, MEP_WINDOW_END_MS, MEP_WINDOW_START_MS,
-    NICEGUI_PORT, STATIC_DIR,
+    DASHBOARD_PORT, DATA_DIR, DEFAULT_HOST, DEFAULT_PORT,
+    MEP_WINDOW_END_MS, MEP_WINDOW_START_MS, STATIC_DIR,
 )
 from tms_dashboard.constants import TriggerType
 from tms_dashboard.core.dashboard_state import DashboardState
@@ -44,7 +44,6 @@ def create_page(dashboard, robot_config, message_emit, update_dashboard):
     create_header(dashboard, robot_config, message_emit)
     create_dashboard_tabs(dashboard, message_emit, ui_state)
 
-    # Per-client UI update timer — runs on NiceGUI's event loop, not a background thread
     def update_client_ui():
         if not client.has_socket_connection:
             return
@@ -115,7 +114,7 @@ def main():
     app.on_shutdown(stop_services)
     app.add_static_files('/static', str(STATIC_DIR))
     ui.run(
-        port=NICEGUI_PORT,
+        port=DASHBOARD_PORT,
         reload=False,
         show=False,
         title="TMS Dashboard",

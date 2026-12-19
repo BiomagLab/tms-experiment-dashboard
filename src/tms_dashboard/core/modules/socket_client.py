@@ -15,7 +15,7 @@ logging.getLogger('engineio').setLevel(logging.WARNING)
 
 
 class SocketClient:
-    """Socket.IO client runs in a dedicated thread so it do s not block NiceGUI."""
+    """Run Socket.IO in a dedicated thread to keep the dashboard responsive."""
     
     def __init__(self, remote_host: str):
         """Initialize socket client.

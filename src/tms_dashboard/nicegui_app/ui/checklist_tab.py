@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Checklist tab component for NiceGUI app"""
+"""Experiment checklist and templates."""
 
 import json
 import os

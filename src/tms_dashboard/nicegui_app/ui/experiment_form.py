@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Experiment form component for NiceGUI app - Modal Dialog"""
+"""Experiment configuration dialog."""
 
 from nicegui import ui
 from pathlib import Path

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""NiceGUI-specific styles and color management - Modern Clean Design"""
+"""Update dashboard styles and status indicators."""
 
 def change_color(ui_state, target_label: str, new_status: str):
     """Update the label and icon for a connection or status indicator."""

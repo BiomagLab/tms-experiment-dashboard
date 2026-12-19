@@ -13,7 +13,7 @@ class DashboardTest(IsolatedAsyncioTestCase):
     async def test_sessions_share_acquisition_but_keep_separate_dialogs(self):
         with (
             patch.object(sys, 'path', [str(ROOT / 'src'), *sys.path]),
-            patch.object(app.storage, 'clear'),  # Keep local NiceGUI storage intact.
+            patch.object(app.storage, 'clear'),  # Keep local dashboard storage intact.
             patch('tms_dashboard.nicegui_app.run.neuroOne') as device,
             patch('tms_dashboard.nicegui_app.run.SocketClient') as relay,
         ):

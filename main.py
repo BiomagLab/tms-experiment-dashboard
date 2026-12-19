@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the NiceGUI dashboard from a source checkout."""
+"""Run the dashboard from a source checkout."""
 
 import sys
 from pathlib import Path

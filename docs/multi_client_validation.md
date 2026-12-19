@@ -3,7 +3,7 @@
 As atualizações visuais usam versões independentes por cliente. A aquisição
 continua única, e os históricos são copiados para leitura sob um lock curto.
 Os marcadores são preparados em lote e os dados preparados são reutilizados
-pelos clientes. Os objetos NiceGUI continuam individuais por sessão.
+pelos clientes. Cada sessão tem seus próprios componentes de interface.
 
 ## Comunicação preservada
 
@@ -47,8 +47,8 @@ para evitar repetir o mesmo erro a cada 100 ms.
 
 ## Verificação sem equipamentos
 
-Execute `uv run python -m unittest discover -s tests` para simular dois clientes
-NiceGUI com o relay e o EMG substituídos por objetos de teste. O teste verifica
+Execute `uv run python -m unittest discover -s tests` para abrir duas sessões
+do dashboard com o relay e o EMG simulados. O teste verifica
 a inicialização única dos serviços, a atualização dos indicadores nas duas
 telas, o isolamento do formulário e a continuidade das atualizações após
 fechar a primeira sessão. Use o roteiro acima para validar o equipamento real.
