@@ -6,7 +6,7 @@ from nicegui import ui
 import plotly.graph_objects as go
 from tms_dashboard.core.dashboard_state import DashboardState
 from tms_dashboard.config import MEP_WINDOW_START_MS, MEP_WINDOW_END_MS
-from tms_dashboard.nicegui_app.ui_state import DashboardUI
+from tms_dashboard.ui.state import DashboardUI
 
 def create_mep_panel(ui_state: DashboardUI):
     """Create MEP panel using Plotly with distinct styling.

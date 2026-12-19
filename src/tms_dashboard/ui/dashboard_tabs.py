@@ -13,7 +13,7 @@ from .widgets import (
 )
 
 
-from tms_dashboard.nicegui_app.ui_state import DashboardUI
+from tms_dashboard.ui.state import DashboardUI
 
 def create_dashboard_tabs(dashboard: DashboardState, message_emit, ui_state: DashboardUI):
     """Create 2x2 grid dashboard layout.
