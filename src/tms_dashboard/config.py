@@ -19,10 +19,6 @@ DEFAULT_PORT = 5000
 NICEGUI_PORT = 8084
 NICEGUI_RELOAD = False
 
-# CSV output settings
-CSV_FILE = 'nice_details.csv'
-CSV_PATH = DATA_DIR / CSV_FILE
-
 # Ensure data directory exists
 DATA_DIR.mkdir(exist_ok=True)
 

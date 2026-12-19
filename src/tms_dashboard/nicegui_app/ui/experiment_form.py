@@ -6,7 +6,7 @@ from nicegui import ui
 from pathlib import Path
 from tms_dashboard.core.dashboard_state import DashboardState
 from tms_dashboard.core.data_logger import DataLogger
-from tms_dashboard.config import CSV_PATH
+from tms_dashboard.config import DATA_DIR
 
 
 def create_experiment_form(dashboard: DashboardState, button_label: str = 'Configure Experiment', header_mode: bool = False):
@@ -17,7 +17,7 @@ def create_experiment_form(dashboard: DashboardState, button_label: str = 'Confi
         button_label: label for the header button that opens the dialog
     """
     # Store selected folder path
-    selected_folder = {'path': str(CSV_PATH.parent)}
+    selected_folder = {'path': str(DATA_DIR)}
     
     def show_experiment_dialog():
         """Show experiment details dialog with tabbed interface."""

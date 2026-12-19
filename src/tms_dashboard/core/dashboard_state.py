@@ -134,16 +134,6 @@ class DashboardState:
         self.experiment_checklist = ['Check the equipment connections.', 'Position subject marker', 'Prepare EMG electrodes']
         self.checklist_checked = {str(i): False for i in range(len(self.experiment_checklist))}
         
-        # Stimulation parameters
-        self.conditioning_stimulus = 'right ventral premotor cortex (rPMv)'
-        self.test_stimulus = 'left M1'
-        self.number_intervals = '30'
-        self.interval_step = '15'  # ms
-        self.number_trials = '120'
-        self.number_conditions = '4'
-        self.trials_per_condition = '30'
-        self.intertrial_interval = '12'  # ms
-
         self.stl_urls: dict[str, str] = {}  # {'head': 'data:model/stl;base64,...'}
         self.stl_version: int = 0  # increment whenever a new STL arrives
         self.wait_for_stl = False
