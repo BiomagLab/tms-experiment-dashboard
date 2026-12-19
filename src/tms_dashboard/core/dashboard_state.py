@@ -58,6 +58,7 @@ class DashboardState:
         # Robot and navigation status
         self.matrix_set = False
         self.target_set = False
+        self.target_unset = False  # Ignore delayed telemetry after an explicit unset.
         self.robot_moving = False
         self.at_target = False
         self.trials_started = False
