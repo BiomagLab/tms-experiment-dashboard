@@ -27,17 +27,33 @@ class Message2Server():
     def create_marker(self):
         return self.__send_message2navigation(topic='Create marker')
     
-    def free_drive_robot(self):
+    def _toggle_robot(self, key, current, send, topic, field="pressed"):
         self.check_robot_connection()
-        if self.dashboard.robot_set:
-            return self.__send_message2robot(topic='Neuronavigation to Robot: Set free drive', data= {'set': not self.dashboard.free_drive_robot_pressed})
+        if not self.dashboard.robot_set:
+            return False
+        # The relay skips the sender. Keep the next click reversible without an echo.
+        requests = self.dashboard.robot_requests
+        previous = requests.get(key)
+        requested = not requests.get(key, current)
+        requests[key] = requested
+        if send(topic, {field: requested}):
+            return True
+        if requests.get(key) is requested:
+            if previous is None:
+                requests.pop(key)
+            else:
+                requests[key] = previous
         return False
 
+    def free_drive_robot(self):
+        return self._toggle_robot(
+            "free_drive", False, self.__send_message2robot, "Neuronavigation to Robot: Set free drive", "set"
+        )
+
     def move_upward_robot(self):
-        self.check_robot_connection()
-        if self.dashboard.robot_set:
-            return self.__send_message2navigation(topic='Press move away button', data= {'pressed': not self.dashboard.move_upward_robot_pressed})
-        return False
+        return self._toggle_robot(
+            "away", self.dashboard.move_upward_robot_pressed, self.__send_message2navigation, "Press move away button"
+        )
 
     def request_invesalius_mesh(self):
         if not self.dashboard.wait_for_stl:
@@ -45,11 +61,10 @@ class Message2Server():
             return self.__send_message2navigation(topic='Publish surface')
 
     def active_robot(self):
-        self.check_robot_connection()
-        if self.dashboard.robot_set:
-            return self.__send_message2navigation(topic="Press robot button", data= {'pressed': not self.dashboard.active_robot_pressed})
-        return False
-    
+        return self._toggle_robot(
+            "tracking", self.dashboard.active_robot_pressed, self.__send_message2navigation, "Press robot button"
+        )
+
     def check_robot_connection(self):
         self.__send_message2robot(topic="Neuronavigation to Robot: Check connection robot")
 
