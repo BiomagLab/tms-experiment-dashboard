@@ -67,7 +67,7 @@ def create_status_widgets(ui_state: DashboardUI):
 
                     with ui.column().classes('w-full').style('gap: 2px; justify-content: center; align-items: center; flex: 1;'):
                         icon = ui.icon('precision_manufacturing').style('font-size: 80px; color: #9ca3af;')
-                        label = ui.label('Moving Robot').style('font-size: 1.15rem; color: #9ca3af; font-weight: 500;')
+                        label = ui.label('Robot Objective Active').style('font-size: 1.15rem; color: #9ca3af; font-weight: 500;')
                         ui_state.icon_moving = icon
                         ui_state.label_moving = label
 

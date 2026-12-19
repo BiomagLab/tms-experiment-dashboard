@@ -56,16 +56,14 @@ def create_navigation_controls(message_emit, ui_state: DashboardUI):
             success = message_emit.free_drive_robot()
 
             if success:
-                ui.notify('Free drive activated', position='top')
+                ui.notify('Free drive request sent', position='top')
             else:
-                ui.notify('Failed to activate free drive', position='top')
+                ui.notify('Failed to send free drive request', position='top')
         
-        button = ui.button('Free Drive Robot', icon='gesture', on_click=_free_drive_click).props('flat outlined').classes('w-full').style(
+        ui.button('Free Drive Robot', icon='gesture', on_click=_free_drive_click).props('flat outlined').classes('w-full').style(
             'font-size: 0.9rem; '
             'min-height: 50px;'
         )
-
-        ui_state.free_drive_button =  button
 
         ui.separator().style('margin: 4px 0;')
 
@@ -73,11 +71,11 @@ def create_navigation_controls(message_emit, ui_state: DashboardUI):
             success = message_emit.active_robot()
 
             if success:
-                ui.notify('Create target sent', position='top')
+                ui.notify('Tracking request sent', position='top')
             else:
-                ui.notify('Failed to send Create marker', position='top')
+                ui.notify('Failed to send tracking request', position='top')
         
-        button = ui.button('Active Robot', icon='settings_remote', on_click=_active_robot_click).props('flat outlined').classes('w-full').style(
+        button = ui.button('Track Target', icon='settings_remote', on_click=_active_robot_click).props('flat outlined').classes('w-full').style(
             'font-size: 0.9rem; '
             'min-height: 50px;'
         )
@@ -90,11 +88,11 @@ def create_navigation_controls(message_emit, ui_state: DashboardUI):
             success = message_emit.move_upward_robot()
 
             if success:
-                ui.notify('Moving robot upward', position='top')
+                ui.notify('Move away request sent', position='top')
             else:
-                ui.notify('Failed to move robot upward', position='top')
+                ui.notify('Failed to send move away request', position='top')
 
-        button = ui.button('Move Upward Robot', icon='arrow_upward', on_click=_upward_click).props('flat outlined').classes('w-full').style(
+        button = ui.button('Move Away', icon='arrow_upward', on_click=_upward_click).props('flat outlined').classes('w-full').style(
             'font-size: 0.9rem; '
             'min-height: 50px;'
         )
