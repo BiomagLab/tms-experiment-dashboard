@@ -126,9 +126,8 @@ class DashboardState:
         self.experiment_checklist = ['Check the equipment connections.', 'Position subject marker', 'Prepare EMG electrodes']
         self.checklist_checked = {str(i): False for i in range(len(self.experiment_checklist))}
         
-        self.stl_urls: dict[str, str] = {}  # {'head': 'data:model/stl;base64,...'}
-        self.stl_version: int = 0  # increment whenever a new STL arrives
-        self.wait_for_stl = False
+        self.stl_urls: dict[int, dict] = {}
+        self.stl_version = getattr(self, "stl_version", 0) + 1
 
     def reset_state(self):
         with self._plot_lock:

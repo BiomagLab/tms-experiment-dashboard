@@ -56,9 +56,10 @@ class Message2Server():
         )
 
     def request_invesalius_mesh(self):
-        if not self.dashboard.wait_for_stl:
-            self.dashboard.wait_for_stl = True
-            return self.__send_message2navigation(topic='Publish surface')
+        # InVesalius stops and restarts navigation when publishing surfaces.
+        if not self.dashboard.navigation_button_pressed:
+            return False
+        return self.__send_message2navigation(topic='Publish surface')
 
     def active_robot(self):
         return self._toggle_robot(

@@ -22,7 +22,22 @@ def create_3d_scene_with_models(dashboard: DashboardState, message_emit: Message
     client = ui.context.client
 
     with ui.column().classes('w-full h-full').style('position: relative; overflow: hidden; display: flex; flex-direction: column; flex: 1;'):
-        ui.label('Navigation').style('font-size: 1.1rem; font-weight: 600; margin-bottom: 4px; color: #4b5563;')
+        with ui.dialog() as confirm, ui.card():
+            ui.label('Loading surfaces will stop and restart navigation in InVesalius.')
+            with ui.row():
+                ui.button('Cancel', on_click=confirm.close)
+                ui.button('Load surfaces', on_click=lambda: confirm.submit(True))
+
+        async def load_surfaces():
+            if await confirm:
+                if not message_emit.request_invesalius_mesh():
+                    ui.notify('Could not request surfaces. Check navigation and relay status.', type='warning')
+
+        with ui.row().classes('w-full items-center justify-between'):
+            ui.label('Navigation').style('font-size: 1.1rem; font-weight: 600; color: #4b5563;')
+            ui.button('Load surfaces', icon='refresh', on_click=load_surfaces).props(
+                'flat dense size=sm'
+            ).bind_enabled_from(dashboard, 'navigation_button_pressed')
         with ui.column().style("position: relative; width: 100%; height: calc(100% - 24px); border: 1px solid #e5e7eb; border-radius: 8px; background-color: white; overflow: hidden;"):
             # Static Overlay Label example
             distance_label = ui.label(f'Distance: {dashboard.module_displacement} mm').style(
@@ -33,7 +48,7 @@ def create_3d_scene_with_models(dashboard: DashboardState, message_emit: Message
             
             with ui.row().style("width: calc(100% - 30px); height: calc(100% - 30px); margin: 15px;"):
                 with ui.scene(grid=(0.1, 0.1)).classes('w-full h-full') as scene:
-                    stl_version_seen = dashboard.stl_version
+                    stl_version_seen = None
                     
                     # Coil model - will move based on displacement
                     coil_path = '/static/objects/magstim_fig8_coil.stl'
@@ -57,18 +72,8 @@ def create_3d_scene_with_models(dashboard: DashboardState, message_emit: Message
                     def refresh_surfaces():
                         nonlocal stl_version_seen
 
-                        if (
-                            not dashboard.stl_urls
-                            and dashboard.stl_version == 0
-                            and dashboard.navigation_button_pressed
-                        ):
-                            message_emit.request_invesalius_mesh()
-                            return
-
                         if dashboard.stl_version == stl_version_seen:
-                            first_object = next(iter(local_stl_objects.values()), None)
-                            if first_object is not None and first_object.id in scene.objects:
-                                return
+                            return
 
                         stl_version_seen = dashboard.stl_version
 
@@ -78,18 +83,21 @@ def create_3d_scene_with_models(dashboard: DashboardState, message_emit: Message
                         # Clean up local objects that were removed from stl_urls
                         removed_keys = set(local_stl_objects) - set(stl_urls_snapshot)
                         for key in removed_keys:
-                            obj = local_stl_objects.pop(key)
-                            obj.delete()
+                            _, obj = local_stl_objects.pop(key)
+                            if obj.id in scene.objects:
+                                obj.delete()
 
                         for surface_index, stl_info in stl_urls_snapshot.items():
                             color = stl_info.get("color", "gray")
-                            opacity = stl_info.get("transparency", 0.4)
+                            opacity = stl_info["opacity"]
 
-                            obj = local_stl_objects.get(surface_index)
+                            url, obj = local_stl_objects.get(surface_index, (None, None))
 
                             if obj is not None and obj.id in scene.objects:
-                                obj.material(color, opacity=opacity, side='both')
-                                continue
+                                if url == stl_info["url"]:
+                                    obj.material(color, opacity=opacity, side='both')
+                                    continue
+                                obj.delete()
 
                             obj = scene.stl(stl_info["url"])
                             obj.material(color, opacity=opacity, side='both')
@@ -111,7 +119,7 @@ def create_3d_scene_with_models(dashboard: DashboardState, message_emit: Message
                                 ''')
                             except Exception:
                                 logger.exception('Surface rendering failed: client=%s', client.id)
-                            local_stl_objects[surface_index] = obj
+                            local_stl_objects[surface_index] = (stl_info["url"], obj)
 
                     # Timer to update object positions from dashboard state
                     def update_positions():
@@ -120,7 +128,6 @@ def create_3d_scene_with_models(dashboard: DashboardState, message_emit: Message
 
                         if not client.has_socket_connection:
                             return
-                        # Keep mesh requests and their response handling independent of pose caching.
                         refresh_surfaces()
                         coil_pose = tuple(dashboard.coil_location)
                         if coil_pose != last_coil_pose:
