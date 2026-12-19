@@ -6,10 +6,10 @@ import numpy as np
 from typing import Optional
 import time
 
-from src.tms_dashboard.core.dashboard_state import DashboardState
-from src.tms_dashboard.core.modules.socket_client import SocketClient
-from src.tms_dashboard.core.message_emit import Message2Server
-from src.tms_dashboard.core.robot_config_state import RobotConfigState
+from tms_dashboard.core.dashboard_state import DashboardState
+from tms_dashboard.core.modules.socket_client import SocketClient
+from tms_dashboard.core.message_emit import Message2Server
+from tms_dashboard.core.robot_config_state import RobotConfigState
 
 class MessageHandler:
     """Processes messages from socket client and updates dashboard state."""
