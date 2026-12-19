@@ -7,9 +7,8 @@ from pathlib import Path
 # Project paths
 PROJECT_ROOT = Path(__file__).parent.parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
-STATIC_DIR = PROJECT_ROOT / "src" / "tms_dashboard" / "static"
+STATIC_DIR = Path(__file__).parent / "static"
 IMAGES_DIR = STATIC_DIR / "images"
-OBJECTS_DIR = STATIC_DIR / "objects"
 
 # Socket connection settings
 DEFAULT_HOST = 'localhost'
@@ -17,10 +16,6 @@ DEFAULT_PORT = 5000
 
 # NiceGUI settings
 NICEGUI_PORT = 8084
-NICEGUI_RELOAD = False
-
-# Ensure data directory exists
-DATA_DIR.mkdir(exist_ok=True)
 
 NEURONE_IP = '192.168.200.220'
 NEURONE_PORT = 50000
