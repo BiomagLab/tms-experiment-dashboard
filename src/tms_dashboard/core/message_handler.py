@@ -5,11 +5,22 @@ import threading
 import numpy as np
 from typing import Optional
 import time
+import logging
 
 from tms_dashboard.core.dashboard_state import DashboardState
 from tms_dashboard.core.modules.socket_client import SocketClient
 from tms_dashboard.core.message_emit import Message2Server
 from tms_dashboard.core.robot_config_state import RobotConfigState
+
+logger = logging.getLogger(__name__)
+
+
+def _coordinates(values, size=6):
+    coords = np.asarray(values, dtype=float)
+    if coords.shape != (size,) or not np.isfinite(coords).all():
+        raise ValueError("Invalid coordinates")
+    return coords
+
 
 class MessageHandler:
     """Processes messages from socket client and updates dashboard state."""
@@ -58,11 +69,32 @@ class MessageHandler:
         self._timed_out = False
 
         for message in buf:
-            topic, data = message['topic'], message['data']
-            self._handle_message(topic, data)
+            topic = message.get('topic') if isinstance(message, dict) else None
+            if not isinstance(topic, str) or not topic:
+                logger.warning("Ignoring message without a topic")
+                continue
+            try:
+                data = message.get('data')
+                if data is not None and not isinstance(data, dict):
+                    raise TypeError("Invalid payload")
+                self._handle_message(topic, {} if data is None else data)
+                if topic == 'Exit':
+                    break
+            except (KeyError, TypeError, ValueError, IndexError, OverflowError) as error:
+                logger.warning("Ignoring invalid %r message (%s)", topic, type(error).__name__)
+            except Exception:
+                logger.exception("Could not process %r", topic)
         
         return self.target_status
     
+    def _set_navigation(self, active):
+        if not isinstance(active, bool):
+            raise ValueError("Invalid navigation status")
+        self.dashboard.navigation_button_pressed = active
+        self.dashboard.navigation_status_received = True
+        if not active:
+            self.dashboard.at_target = False
+
     def _handle_message(self, topic: str, data):
         """Handles individual message based on topic.
         
@@ -87,6 +119,9 @@ class MessageHandler:
                     self._handle_image_fiducial(data)
                 
                 case 'Reset image fiducials':
+                    self.dashboard.image_NA_set = False
+                    self.dashboard.image_RE_set = False
+                    self.dashboard.image_LE_set = False
                     self.dashboard.image_fiducials = False
                 
                 case 'Project loaded successfully':
@@ -115,6 +150,10 @@ class MessageHandler:
                         self.dashboard.coil_visible = False
                     
                 case 'Neuronavigation to Robot: Update displacement to target':
+                    if self.dashboard.target_unset or (
+                        self.dashboard.navigation_status_received and not self.dashboard.navigation_button_pressed
+                    ):
+                        return
                     self._handle_displacement(data)
 
                     # Infer an already-running session on dashboard startup only.
@@ -138,15 +177,20 @@ class MessageHandler:
                     self.dashboard.matrix_set = True
                 
                 case "From Neuronavigation: Send target":
+                    target = _coordinates(data['target'])
+                    location = self._target_position(target)
+                    if not np.array_equal(self.dashboard.target_location, location):
+                        self.dashboard.at_target = False
+                    self.dashboard.target_location = location
+                    self.dashboard.target_unset = False
                     self.dashboard.target_set = True
-                    
-                    # Extract target position from transformation matrix
-                    if 'target' in data:
-                        target = np.array(data['target'])
-                        self._handle_target_position(target)
 
                 case "Neuronavigation to Robot: Unset target":
+                    self.dashboard.target_unset = True
                     self.dashboard.target_set = False
+                    self.dashboard.at_target = False
+                    self.dashboard.displacement = [0.0] * 6
+                    self.dashboard.module_displacement = 0.0
                     self.dashboard.target_location = (0, 0, 0, 0, 0, 0)
 
                 case "Robot to Neuronavigation: Set objective":
@@ -156,27 +200,22 @@ class MessageHandler:
                         self.message_emit.check_robot_connection()
                 
                 case 'Coil at target':
-                    if data['state'] == True:
-                        self.dashboard.at_target = True
-                    else:
-                        self.dashboard.at_target = False
+                    stopped = self.dashboard.navigation_status_received and not self.dashboard.navigation_button_pressed
+                    self.dashboard.at_target = data['state'] is True and not self.dashboard.target_unset and not stopped
 
                 case "Press navigation button":
-                    self.dashboard.navigation_button_pressed = data["cond"]
-                    self.dashboard.navigation_status_received = True
-                
+                    self._set_navigation(data["cond"])
+
                 case "Robot to Neuronavigation: Send force sensor data":
                     self.dashboard.force = data["force_feedback"]
                     if not self.dashboard.robot_set:
                         self.message_emit.check_robot_connection()
         
                 case "Navigation status":
-                    self.dashboard.navigation_button_pressed = data["nav_status"]
-                    self.dashboard.navigation_status_received = True
+                    self._set_navigation(data["nav_status"])
 
                 case "Stop navigation":
-                    self.dashboard.navigation_button_pressed = False
-                    self.dashboard.navigation_status_received = True
+                    self._set_navigation(False)
 
                 case "Start navigation" | "Press start navigation button":
                     # These are requests, including relay echoes of our own clicks.
@@ -230,34 +269,20 @@ class MessageHandler:
 
                     
     def _handle_image_fiducial(self, data):
-        """Handle image fiducial setting/unsetting."""
-        if data == "":
+        name = data['fiducial_name']
+        if name not in ('NA', 'RE', 'LE'):
             return
-        
-        if str(data['position']) == "nan":
-            match data['fiducial_name']:
-                case 'NA':
-                    self.dashboard.image_NA_set = False
-                case 'RE':
-                    self.dashboard.image_RE_set = False
-                case 'LE':
-                    self.dashboard.image_LE_set = False
-            self.dashboard.image_fiducials= False
-        else:
-            match data['fiducial_name']:
-                case 'NA':
-                    print("NA image fiducial set")
-                    self.dashboard.image_NA_set = True
-                case 'RE':
-                    self.dashboard.image_RE_set = True
-                case 'LE':
-                    self.dashboard.image_LE_set = True
-            
-            if self.dashboard.image_NA_set and self.dashboard.image_RE_set and self.dashboard.image_LE_set:
-                self.dashboard.image_fiducials= True
-    
+        position = data['position']
+        present = str(position).lower() != 'nan'
+        if present:
+            _coordinates(position, 3)
+        setattr(self.dashboard, f'image_{name}_set', present)
+        self.dashboard.image_fiducials = (
+            self.dashboard.image_NA_set and self.dashboard.image_RE_set and self.dashboard.image_LE_set
+        )
+
     def _handle_coil_poses(self, data):
-        poses = data['coord']
+        poses = _coordinates(data['coord'])
         self.dashboard.coil_location = (
             poses[0], -poses[1], poses[2],
             np.radians(poses[4]), -np.radians(poses[3]), np.radians(poses[5])+1.5708
@@ -265,8 +290,12 @@ class MessageHandler:
 
     def _handle_tracker_poses(self, data):
         """Handle tracker pose updates."""
-        poses = data['poses']
-        # Convert angles to degrees
+        visible = data['visibilities']
+        if not isinstance(visible, (list, tuple)) or len(visible) < 3:
+            raise ValueError("Missing tracker visibility")
+        poses = np.asarray(data['poses'][:2], dtype=float)
+        if poses.ndim != 2 or poses.shape[0] != 2 or poses.shape[1] < 6:
+            raise ValueError("Invalid tracker poses")
         self.dashboard.probe_location = (
             poses[0][0], poses[0][1], poses[0][2],
             np.radians(poses[0][3]), np.radians(poses[0][4]), np.radians(poses[0][5])
@@ -278,16 +307,17 @@ class MessageHandler:
 
     def _handle_displacement(self, data):
         """Handle displacement to target update."""
-        displacement = list(map(lambda x: data['displacement'][x], range(6)))
+        displacement = _coordinates(data['displacement']).tolist()
         self.dashboard.displacement = displacement
         self.dashboard.module_displacement = round(np.linalg.norm(displacement[:3]), 2)
 
         # Update displacement history for plotting
         self.dashboard.add_displacement_sample()
     
-    def _handle_target_position(self, target):
+    @staticmethod
+    def _target_position(target):
         # Stores in InVesalius coordinate system (same as displacement)
-        self.dashboard.target_location = (
+        return (
             target[0], -target[1], target[2],
             np.radians(target[4]), -np.radians(target[3]), np.radians(target[5])+1.5708
         )
