@@ -3,7 +3,6 @@
 """Data logger for experiment data"""
 
 import csv
-import os
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any
@@ -50,48 +49,3 @@ class DataLogger:
         except Exception as e:
             print(f"Error while saving data: {e}")
             return False
-    
-    @staticmethod
-    def create_experiment_dict(
-        experiment_name: str = "",
-        experiment_description: str = "",
-        start_date: str = "",
-        end_date: str = "",
-        experiment_details: str = "",
-        experiment_checklist: list = None,
-        conditioning_stimulus: str = "",
-        test_stimulus: str = "",
-        number_intervals: str = "",
-        interval_step: str = "",
-        number_trials: str = "",
-        number_conditions: str = "",
-        trials_per_condition: str = "",
-        intertrial_interval: str = ""
-    ) -> Dict[str, str]:
-        """Creates a dictionary with experiment data for logging.
-        
-        Args:
-            All experiment parameters as strings
-            
-        Returns:
-            Dictionary with labeled experiment data
-        """
-        if experiment_checklist is None:
-            experiment_checklist = []
-        
-        return {
-            "Experiment Name": experiment_name,
-            "Experiment Description": experiment_description,
-            "Start Date": start_date,
-            "End Date": end_date,
-            "Experiment Details": experiment_details,
-            "Experiment Checklist": "; ".join(experiment_checklist),  # Join list into string for CSV
-            "Conditioning Stimulus": conditioning_stimulus,
-            "Test Stimulus": test_stimulus,
-            "Number of Intervals": number_intervals,
-            "Interval Step (ms)": interval_step,
-            "Number of Trials": number_trials,
-            "Number of Conditions": number_conditions,
-            "Trials per Condition": trials_per_condition,
-            "Inter-trial Interval (ms)": intertrial_interval
-        }

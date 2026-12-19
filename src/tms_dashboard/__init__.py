@@ -1,2 +1,2 @@
-"""TMS Experiment Dashboard - NiceGUI Framework Support"""
+"""TMS Experiment Dashboard."""
 __version__ = "0.2.0"

@@ -41,7 +41,7 @@ class neuroOne(EMGConnection):
         try:
             self.__sock.bind(('', NEURONE_PORT))
         except Exception as e:
-            print(f"Erro no Bind: {e}")
+            print(f"Failed to bind UDP port {NEURONE_PORT}: {e}")
 
     def start(self):
         if not self.__running:
@@ -180,7 +180,7 @@ class neuroOne(EMGConnection):
                 # Parsing 20 bytes trigger structure
                 sample_idx = struct.unpack('>Q', data[offset+8:offset+16])[0]
                 type_byte  = data[offset+16]
-                trigger_code = data[offset+17] # Código de 8 bits (0-255)
+                trigger_code = data[offset+17]  # 8-bit trigger code (0-255)
 
                 # Types extraction
                 source_id = (type_byte >> 4) & 0x0F
@@ -282,21 +282,19 @@ if __name__ == '__main__':
 
     try:
         while True:
-            # Simulando o processamento dos dados coletados a cada 100ms
             windows = device.get_triggered_window()
             if windows is not None and len(windows)>0:
                 ax.clear()
-                # Cria o eixo do tempo baseado na janela definida
-                # O ponto 0 será exatamente o trigger
+                # Time is relative to the trigger at 0 s.
                 time_axis = np.linspace(device.t_min, device.t_max, len(windows[0]))
 
                 for i, win in enumerate(windows):
-                    alpha = 0.3 if i < len(windows)-1 else 1.0 # Destaque para a última
+                    alpha = 0.3 if i < len(windows)-1 else 1.0  # Highlight the latest window
                     ax.plot(time_axis, win, alpha=alpha, label=f"Trial {i+1}" if i == len(windows)-1 else "")
 
                 ax.axvline(0, color='red', linestyle='--', label='Trigger')
-                ax.set_title(f"Janelas Capturadas (Total: {len(windows)}) - Canal {device.ch}")
-                ax.set_xlabel("Tempo (s)")
+                ax.set_title(f"Captured windows: {len(windows)} - Channel {device.ch}")
+                ax.set_xlabel("Time (s)")
                 ax.set_ylabel("Amplitude (uV)")
                 ax.grid(True)
                 plt.draw()
@@ -305,4 +303,4 @@ if __name__ == '__main__':
             time.sleep(3)
     except KeyboardInterrupt:
         device.stop()
-        print("Aplicação encerrada.")
+        print("Application stopped.")

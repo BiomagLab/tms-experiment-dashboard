@@ -4,7 +4,7 @@
   <img src="https://github.com/biomaglab.png" width="100px" alt="Logo Biomag">
 </p>
 
-> Web-based graphical interface for visualization, control and documenting events during TMS experiments coupled with EMG using neuronavigation with InVesalius.
+> Dashboard for visualizing, controlling and documenting TMS experiments with EMG and InVesalius neuronavigation.
 
 ## 📋 Requirements
 
@@ -19,8 +19,8 @@
 git clone git@github.com:biomaglab/tms-experiment-dashboard.git
 cd tms-experiment-dashboard
 
-# Install NiceGUI
-uv sync --extra nicegui
+# Install dependencies
+uv sync
 ```
 
 ### Option 2: With pip/venv (Traditional)
@@ -41,9 +41,6 @@ source .venv/bin/activate
 
 # Install dependencies
 pip install -e .
-
-# Install NiceGUI
-pip install -e .[nicegui]
 ```
 
 ## ✨ How to Use
@@ -71,7 +68,6 @@ python /path/to/invesalius3/app.py --remote-host http://localhost:5000
 
 **With uv:**
 ```bash
-# Automatic detection (NiceGUI)
 uv run python main.py
 ```
 
@@ -81,13 +77,16 @@ uv run python main.py
 python main.py
 ```
 
-### **To acess the web GUI:**
-- Open your web browser and navigate to: http://localhost:8084
+Open [the dashboard](http://localhost:8084) in your browser. Each tab has its own UI and shares the same acquisition and experiment state.
 
-##  License
+## Testing
 
-This project is licensed. Check the file. [LICENÇA](LICENSE.md) for further details.
+Run `uv run python -m unittest discover -s tests` to simulate two dashboard clients without hardware.
+
+## License
+
+See the [license](LICENSE.md) for details.
 
 ## Supported by NeuroMat
 
-This work is supported by NeuroMat - Centro de Pesquisa, Inovação e Difusão em Neuromatemática (CEPID NeuroMat) established in 2013 at the University of São Paulo (USP). Homepage: http://neuromat.numec.prp.usp.br
+This work is supported by the [Research, Innovation and Dissemination Center for Neuromathematics](http://neuromat.numec.prp.usp.br) (CEPID NeuroMat), established in 2013 at the University of São Paulo (USP).

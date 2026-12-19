@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Checklist tab component for NiceGUI app"""
+"""Experiment checklist and templates."""
 
 import json
 import os
 from nicegui import ui
-from ...core.dashboard_state import DashboardState
-from ...config import DATA_DIR
+from tms_dashboard.core.dashboard_state import DashboardState
+from tms_dashboard.config import DATA_DIR
 
 
 TEMPLATES_FILE = DATA_DIR / 'checklist_templates.json'
