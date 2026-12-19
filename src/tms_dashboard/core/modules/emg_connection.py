@@ -36,3 +36,7 @@ class EMGConnection(ABC):
         Windows span [t_min, t_max) relative to the trigger. Repeated calls
         retain the history; return an empty list while acquisition is inactive.
         """
+
+    @abstractmethod
+    def get_window_snapshot(self) -> tuple[int, list[list[float]], int]:
+        """Return lifetime trigger count, retained windows and sampling rate atomically."""

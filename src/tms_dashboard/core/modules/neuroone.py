@@ -28,6 +28,7 @@ class neuroOne(EMGConnection):
         self.__sampling_rate = 0
         self.__pending_triggers = deque(maxlen=num_trial)
         self.__triggered_windows_data = deque(maxlen=num_trial)
+        self.__completed_windows = 0
         self.__ch_index_in_bundle = 0
         self.__scale_factor = 0.1
 
@@ -100,10 +101,8 @@ class neuroOne(EMGConnection):
 
     def __process_pack(self, frame_type, data):
         if frame_type == FrameType.MEASUREMENT_START:
-            self.__sampling_rate = struct.unpack('>I', data[4:8])[0]
+            sampling_rate = struct.unpack('>I', data[4:8])[0]
             self.__num_channels = struct.unpack('>H', data[16:18])[0]
-            self.__status_meansurament = True
-
             offset = 18
             found_idx = None
             for i in range(self.__num_channels):
@@ -129,6 +128,12 @@ class neuroOne(EMGConnection):
                     self.__scale_factor = 0.1 / divider
 
                 with self.__lock:
+                    self.__sampling_rate = sampling_rate
+                    self.__first_sample_idx = None
+                    self.__last_seq_no = None
+                    self.__pending_triggers.clear()
+                    self.__triggered_windows_data.clear()
+                    self.__status_meansurament = True
                     self.__ch_index_in_bundle = found_idx
                     self.__buffer = deque(maxlen=self.__sampling_rate * 3000)
 
@@ -167,10 +172,13 @@ class neuroOne(EMGConnection):
 
 
         elif frame_type == FrameType.MEASUREMENT_END:
-            self.__status_meansurament = False
-            self.__num_channels = 0
-            self.__sampling_rate = 0
-            self.__connected = False
+            with self.__lock:
+                self.__status_meansurament = False
+                self.__num_channels = 0
+                self.__sampling_rate = 0
+                self.__connected = False
+                self.__pending_triggers.clear()
+                self.__first_sample_idx = None
             print("Disconnected from NeuroOne")
 
         elif frame_type == FrameType.TRIGGER:
@@ -215,6 +223,7 @@ class neuroOne(EMGConnection):
                     if start_pos >= 0:
                         window = list(self.__buffer)[start_pos:end_pos]
                         self.__triggered_windows_data.append(window)
+                        self.__completed_windows += 1
                         triggers_to_remove.append(trig)
 
             # Remove processed triggers
@@ -222,11 +231,13 @@ class neuroOne(EMGConnection):
                 self.__pending_triggers.remove(trig)
 
     def get_triggered_window(self):
-        """Returns thread-safe cpy of captured windows."""
-        if self.__connected and self.__status_meansurament and self.__running:
-            with self.__lock:
-                return list(self.__triggered_windows_data)
-        return []
+        return self.get_window_snapshot()[1]
+
+    def get_window_snapshot(self):
+        with self.__lock:
+            if self.__connected and self.__status_meansurament and self.__running:
+                return self.__completed_windows, list(self.__triggered_windows_data), self.__sampling_rate
+            return self.__completed_windows, [], 0
 
     def get_sampling_rate(self):
         return self.__sampling_rate
