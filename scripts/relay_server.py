@@ -44,17 +44,17 @@ app = socketio.ASGIApp(sio)
 
 @sio.event
 def from_neuronavigation(sid, msg):
-    asyncio.create_task(sio.emit('to_robot', msg))
+    asyncio.create_task(sio.emit('to_robot', msg, skip_sid=sid))
     print('Forwarding neuronavigation -> robot: %s' % str(msg))
 
 @sio.event
 def from_robot(sid, msg):
-    asyncio.create_task(sio.emit('to_neuronavigation', msg))
+    asyncio.create_task(sio.emit('to_neuronavigation', msg, skip_sid=sid))
     print('Forwarding robot -> neuronavigation: %s' % str(msg))
 
 @sio.event
 def restart_robot_main_loop(sid):
-    asyncio.create_task(sio.emit('restart_robot_main_loop'))
+    asyncio.create_task(sio.emit('restart_robot_main_loop', skip_sid=sid))
     print('Restarting robot main_loop')
 
 

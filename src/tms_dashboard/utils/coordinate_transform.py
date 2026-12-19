@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Coordinate transformation utilities for InVesalius → NiceGUI/Three.js
+Coordinate transformation utilities for InVesalius → Three.js
 
 InVesalius uses RAS+ coordinate system:
     X: Right
     Y: Anterior (front)
     Z: Superior (up)
 
-Three.js (NiceGUI scene) uses Y-up coordinate system:
+The dashboard's Three.js scene uses a Y-up coordinate system:
     X: Right
     Y: Up
     Z: Forward (toward viewer)

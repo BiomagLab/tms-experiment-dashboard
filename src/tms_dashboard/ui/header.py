@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Header component for NiceGUI app - Alternative Modal Approach"""
+"""Dashboard header and experiment controls."""
 
 from nicegui import ui
 
@@ -8,9 +8,9 @@ from tms_dashboard.core.dashboard_state import DashboardState
 from tms_dashboard.core.robot_config_state import RobotConfigState
 from tms_dashboard.config import IMAGES_DIR
 
-from tms_dashboard.nicegui_app.ui.widgets.robot_dialog import open_robot_config
-from tms_dashboard.nicegui_app.ui.experiment_form import create_experiment_form
-from tms_dashboard.nicegui_app.ui.checklist_tab import create_checklist_tab
+from tms_dashboard.ui.widgets.robot_dialog import open_robot_config
+from tms_dashboard.ui.experiment_form import create_experiment_form
+from tms_dashboard.ui.checklist_tab import create_checklist_tab
 
 def create_header(dashboard: DashboardState, robot_config: RobotConfigState, message_emit=None):
     """Create clean minimal header with working experiment config dialog.

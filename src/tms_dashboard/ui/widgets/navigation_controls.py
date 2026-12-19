@@ -6,7 +6,7 @@ from nicegui import ui
 from tms_dashboard.core.dashboard_state import DashboardState
 
 
-from tms_dashboard.nicegui_app.ui_state import DashboardUI
+from tms_dashboard.ui.state import DashboardUI
 
 def create_navigation_controls(message_emit, ui_state: DashboardUI):
     """Creates navigation and robot control buttons.

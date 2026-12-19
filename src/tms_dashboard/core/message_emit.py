@@ -1,6 +1,6 @@
 import time
 
-from src.tms_dashboard.constants import BrainTargetModel
+from tms_dashboard.constants import BrainTargetModel
 
 class Message2Server():
     def __init__(self, socket_client, dashboard):
