@@ -26,7 +26,7 @@ class EMGConnection(ABC):
         """Return whether a measurement is active."""
 
     @abstractmethod
-    def get_sampling_rate(self) -> int:
+    def get_sampling_rate(self) -> float:
         """Return the sampling rate in Hz, or zero before it is known."""
 
     @abstractmethod
