@@ -7,7 +7,7 @@ import logging
 import numpy as np
 import plotly.graph_objects as go
 
-from tms_dashboard.nicegui_app.styles import (
+from tms_dashboard.ui.styles import (
     change_button, change_color, change_icon, change_image, change_progress_ui, get_status,
 )
 from tms_dashboard.config import IMAGES_DIR

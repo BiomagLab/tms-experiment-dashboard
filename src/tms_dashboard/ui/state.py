@@ -16,7 +16,7 @@ class DashboardUI:
         self.label_robot = None
         self.icon_camera = None
         self.label_camera = None
-        
+
         self.image_head = None
         self.image_coil = None
         self.image_probe = None
@@ -33,10 +33,10 @@ class DashboardUI:
         self.label_coil = None
         self.icon_moving = None
         self.label_moving = None
-        
+
         # Indicators
         self.force_indicator = None
-        
+
         # Plots
         self.displacement_plot = None
         self.rotation_plot = None
@@ -44,7 +44,7 @@ class DashboardUI:
         self.last_displacement_revision = None
         self.last_rotation_revision = None
         self.last_mep_revision = None
-        
+
         # Navigation Buttons
         self.navigation_button = None
         self.upward_robot_button = None

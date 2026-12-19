@@ -5,7 +5,7 @@
 from nicegui import ui
 
 from tms_dashboard.config import IMAGES_DIR
-from tms_dashboard.nicegui_app.ui_state import DashboardUI
+from tms_dashboard.ui.state import DashboardUI
 
 def create_status_widgets(ui_state: DashboardUI):
     with ui.row().classes('w-full h-full').style('gap: 0;'):

@@ -17,9 +17,9 @@ from tms_dashboard.core.modules.emg_connection import EMGConnection
 from tms_dashboard.core.modules.neuroone import neuroOne
 from tms_dashboard.core.modules.socket_client import SocketClient
 from tms_dashboard.core.robot_config_state import RobotConfigState
-from tms_dashboard.nicegui_app.ui import create_dashboard_tabs, create_header
-from tms_dashboard.nicegui_app.ui_state import DashboardUI
-from tms_dashboard.nicegui_app.update_dashboard import UpdateDashboard
+from tms_dashboard.ui import create_dashboard_tabs, create_header
+from tms_dashboard.ui.state import DashboardUI
+from tms_dashboard.ui.update_dashboard import UpdateDashboard
 
 logger = logging.getLogger(__name__)
 

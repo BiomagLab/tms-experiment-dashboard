@@ -14,8 +14,8 @@ class DashboardTest(IsolatedAsyncioTestCase):
         with (
             patch.object(sys, 'path', [str(ROOT / 'src'), *sys.path]),
             patch.object(app.storage, 'clear'),  # Keep local dashboard storage intact.
-            patch('tms_dashboard.nicegui_app.run.neuroOne') as device,
-            patch('tms_dashboard.nicegui_app.run.SocketClient') as relay,
+            patch('tms_dashboard.ui.run.neuroOne') as device,
+            patch('tms_dashboard.ui.run.SocketClient') as relay,
         ):
             device.return_value.get_connection.return_value = False
             relay.return_value.get_buffer.return_value = []
