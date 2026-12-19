@@ -1,26 +1,17 @@
 [project]
 name = "tms-experiment-dashboard"
 version = "0.2.0"
-description = "Dashboard para experimentos TMS com suporte dual framework (NiceGUI/Streamlit)"
+description = "Dashboard para experimentos TMS com NiceGUI"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 
-# Core dependencies (always installed)
 dependencies = [
-    "python-socketio",  # Para relay server connection
+    "python-socketio[client]",
     "uvicorn",
     "nest-asyncio",
-    "websocket-client",
     "websockets",
     "numpy",
     "scipy",
-    "python-dotenv",
     "nicegui>=3.4.1",
     "plotly>=6.5.2",
 ]
-
-# Optional framework dependencies
-[project.optional-dependencies]
-nicegui = ["nicegui"]  # Latest version
-streamlit = ["streamlit"]
-all = ["nicegui", "streamlit"]
