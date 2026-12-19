@@ -52,3 +52,12 @@ NiceGUI com o relay e o EMG substituídos por objetos de teste. O teste verifica
 a inicialização única dos serviços, a atualização dos indicadores nas duas
 telas, o isolamento do formulário e a continuidade das atualizações após
 fechar a primeira sessão. Use o roteiro acima para validar o equipamento real.
+
+## Limitação conhecida
+
+Com a bobina no alvo e sem clientes conectados, o processamento pode enviar
+o mesmo MEP a cada 100 ms. O envio consulta `status_new_mep`, que permanece
+ativo até uma tela exibir o resultado ou o estado ser reiniciado. Em uma
+simulação sem clientes, uma única janela gerou quatro envios idênticos em
+480 ms. A confirmação de exibição e a de envio precisam ser tratadas
+separadamente para evitar essa repetição.
