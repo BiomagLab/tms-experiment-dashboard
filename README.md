@@ -81,7 +81,7 @@ Open [the dashboard](http://localhost:8084) in your browser. Each tab has its ow
 
 ## Testing
 
-Run `uv run python -m unittest discover -s tests` to simulate two dashboard clients without hardware. For an equipment test, follow the [multi-client checklist](docs/multi_client_validation.md).
+Run `uv run python -m unittest discover -s tests` to simulate two dashboard clients without hardware.
 
 ##  License
 
