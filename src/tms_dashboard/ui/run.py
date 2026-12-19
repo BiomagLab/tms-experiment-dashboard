@@ -78,23 +78,27 @@ def main():
 
     def process_messages_loop():
         """Continuously process messages and update dashboard (non-UI work only)."""
+        processed = 0
         while not stopping.wait(0.1):
             try:
                 message_handler.process_messages()
 
                 if emg_connection.get_connection() and emg_connection.get_status():
-                    dashboard.mep_sampling_rate = emg_connection.get_sampling_rate()
-                    mep_history = list(emg_connection.get_triggered_window())
-                    dashboard.update_mep_history(
-                        mep_history, emg_connection.t_min, emg_connection.t_max,
-                        dashboard.mep_sampling_rate,
+                    total, windows, rate = emg_connection.get_window_snapshot()
+                else:
+                    total, windows = processed, []
+                new_count = total - processed
+                processed = total  # Never replay a batch after a target change or failed send.
+                if not windows:
+                    if dashboard.mep_plot_snapshot.windows:
+                        dashboard.reset_all_state_mep()
+                elif new_count > 0:
+                    if new_count > len(windows):
+                        logger.warning("Missed %d MEP windows", new_count - len(windows))
+                    peaks = dashboard.update_mep_history(
+                        windows, emg_connection.t_min, emg_connection.t_max, rate,
                     )
-                elif dashboard.get_all_state_mep():
-                    dashboard.reset_all_state_mep()
-
-                if dashboard.status_new_mep:
-                    new_meps_only = [dashboard.mep_p2p_history_baseline[i] for i in dashboard.new_meps_index]
-                    message_emit.send_mep_value(new_meps_only)
+                    message_emit.send_mep_value(peaks[-new_count:])
 
             except Exception:
                 logger.exception("Error processing messages")
