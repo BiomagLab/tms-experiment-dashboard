@@ -83,10 +83,10 @@ Open [the dashboard](http://localhost:8084) in your browser. Each tab has its ow
 
 Run `uv run python -m unittest discover -s tests` to simulate two dashboard clients without hardware.
 
-##  License
+## License
 
-This project is licensed. Check the file. [LICENÇA](LICENSE.md) for further details.
+See the [license](LICENSE.md) for details.
 
 ## Supported by NeuroMat
 
-This work is supported by NeuroMat - Centro de Pesquisa, Inovação e Difusão em Neuromatemática (CEPID NeuroMat) established in 2013 at the University of São Paulo (USP). Homepage: http://neuromat.numec.prp.usp.br
+This work is supported by the [Research, Innovation and Dissemination Center for Neuromathematics](http://neuromat.numec.prp.usp.br) (CEPID NeuroMat), established in 2013 at the University of São Paulo (USP).

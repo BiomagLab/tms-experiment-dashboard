@@ -1,7 +1,7 @@
 [project]
 name = "tms-experiment-dashboard"
 version = "0.2.0"
-description = "Dashboard para experimentos TMS"
+description = "Dashboard for TMS experiments"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 
