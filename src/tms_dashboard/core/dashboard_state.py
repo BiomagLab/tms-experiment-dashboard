@@ -40,7 +40,6 @@ class DashboardState:
         self.project_set = False
         self.camera_set = False
         self.robot_set = False
-        self.emg_connection_set = False
         
         # Image fiducials (set in software)
         self.image_fiducials = False
@@ -82,8 +81,6 @@ class DashboardState:
         self._start_time = time.time()  # Reference time for plotting
 
         # Rotation history for time series plotting (rx, ry, rz in degrees)
-        self.rotation_ax = None
-        self.rotation_plot = None
         self.rotation_history_rx = deque(maxlen=self.max_history_length)
         self.rotation_history_ry = deque(maxlen=self.max_history_length)
         self.rotation_history_rz = deque(maxlen=self.max_history_length)

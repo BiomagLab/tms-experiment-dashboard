@@ -7,7 +7,9 @@ import logging
 import numpy as np
 import plotly.graph_objects as go
 
-from tms_dashboard.nicegui_app.styles import change_color, change_radio_icon, change_label, get_status, change_button, change_icon, change_progress_ui, change_image
+from tms_dashboard.nicegui_app.styles import (
+    change_button, change_color, change_icon, change_image, change_progress_ui, get_status,
+)
 from tms_dashboard.config import IMAGES_DIR
 from tms_dashboard.core.modules.emg_connection import EMGConnection
 
@@ -87,11 +89,11 @@ class UpdateDashboard:
 
         status = get_status(dashboard.image_fiducials)
         change_color(ui_state, "image_fiducials", status)
-        change_radio_icon(ui_state, "image_fiducials", status)
+        change_icon(ui_state, "image_fiducials", status)
 
         status = get_status(dashboard.tracker_fiducials)
         change_color(ui_state, "tracker_fiducials", status)
-        change_radio_icon(ui_state, "tracker_fiducials", status)
+        change_icon(ui_state, "tracker_fiducials", status)
 
         change_color(ui_state, "target", get_status(dashboard.target_set))
         change_color(ui_state, "moving", get_status(dashboard.robot_moving))
@@ -100,7 +102,6 @@ class UpdateDashboard:
     def update_indicators(self, ui_state):
         """Update all dashboard indicators."""
         dashboard = self.dashboard
-        change_label(ui_state, "distance", str(round(dashboard.module_displacement, 2)) + " mm")
         change_progress_ui(ui_state, "force_indicator", round(dashboard.force, 2))
 
     def update_displacement_plot(self, ui_state):

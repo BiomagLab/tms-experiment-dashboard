@@ -5,7 +5,6 @@
 from nicegui import ui
 
 from tms_dashboard.config import IMAGES_DIR
-from tms_dashboard.core.dashboard_state import DashboardState
 from tms_dashboard.nicegui_app.ui_state import DashboardUI
 
 def create_status_widgets(ui_state: DashboardUI):
@@ -91,14 +90,12 @@ def create_status_widgets(ui_state: DashboardUI):
                 ui.label('Fiducials').style('font-size: 1.1rem; font-weight: 600; color: #4b5563; margin-bottom: 5px;')
                 with ui.row().style('gap: 2.5rem; flex: 1;'):
                     with ui.row().style('gap: 5px; align-items: center;'):
-                        label_text = "Image Fiducials"
                         icon = ui.icon('radio_button_unchecked').style('font-size: 15px; color: #9ca3af;')
-                        label = ui.label(label_text).style('font-size: 1.15rem; color: #9ca3af; font-weight: 500;')
-                        setattr(ui_state, f'icon_{label_text.lower().replace(" ", "_")}', icon)
-                        setattr(ui_state, f'label_{label_text.lower().replace(" ", "_")}', label)
+                        label = ui.label('Image Fiducials').style('font-size: 1.15rem; color: #9ca3af; font-weight: 500;')
+                        ui_state.icon_image_fiducials = icon
+                        ui_state.label_image_fiducials = label
                     with ui.row().style('gap: 5px; align-items: center;'):
-                        label_text = "Tracker Fiducials"
                         icon = ui.icon('radio_button_unchecked').style('font-size: 15px; color: #9ca3af;')
-                        label = ui.label(label_text).style('font-size: 1.15rem; color: #9ca3af; font-weight: 500;')
-                        setattr(ui_state, f'icon_{label_text.lower().replace(" ", "_")}', icon)
-                        setattr(ui_state, f'label_{label_text.lower().replace(" ", "_")}', label)
+                        label = ui.label('Tracker Fiducials').style('font-size: 1.15rem; color: #9ca3af; font-weight: 500;')
+                        ui_state.icon_tracker_fiducials = icon
+                        ui_state.label_tracker_fiducials = label
